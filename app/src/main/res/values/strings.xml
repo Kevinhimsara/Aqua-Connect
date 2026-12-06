@@ -31,7 +31,7 @@
     <string name="proceed">Proceed</string>
     <string name="status_pending">Status: Pending</string>
     <string name="customer">CUSTOMER</string>
-    <string name="welcome_back">Welcome Back,</string>
+    <string name="welcome_back">Hello Customer,</string>
     <string name="create_a_new_service_request">Create a new service request</string>
     <string name="view_all_your_requests">View all your requests</string>
     <string name="contact_us">Contact Us</string>

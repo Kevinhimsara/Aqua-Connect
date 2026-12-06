@@ -2,8 +2,7 @@ package com.kevin.aquaconnect;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
-import android.widget.Button;
+import android.os.Handler;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -12,8 +11,6 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 public class MainActivity extends AppCompatActivity {
-
-    Button btnStart;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,15 +23,12 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        btnStart = findViewById(R.id.btnStart);
-
-        btnStart.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Intent intent = new Intent(MainActivity.this, CustomerDashboardActivity.class);
-                startActivity(intent);
-            }
-        });
+        // Navigate to LoginActivity after 2 seconds
+        new Handler().postDelayed(() -> {
+            Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+            startActivity(intent);
+            finish(); // Prevent user from coming back to welcome screen
+        }, 2000);
 
     }
 }

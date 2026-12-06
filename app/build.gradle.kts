@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "com.kevin.aquaconnect"
-    compileSdk = 36 // Support for Android 16
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.kevin.aquaconnect"
@@ -43,11 +43,14 @@ dependencies {
 
     // Firebase (Using BoM means you don't need to specify the database version here)
     implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.database)
+    implementation(libs.firebase.firestore)
     implementation(libs.play.services.location)
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
 
     // Testing
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.espresso.core)
+
 }

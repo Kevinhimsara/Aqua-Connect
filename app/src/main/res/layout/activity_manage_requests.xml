@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main_manage_requests"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#ADD8E6">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/headerLayoutReq"
+        android:layout_width="0dp"
+        android:layout_height="125dp"
+        android:background="@color/white"
+        android:elevation="4dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/tvWelcomeReq"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="25dp"
+            android:text="Welcome back,"
+            android:textColor="@color/black"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/tvAdminName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/black"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            app:layout_constraintStart_toStartOf="@+id/tvWelcomeReq"
+            app:layout_constraintTop_toBottomOf="@+id/tvWelcomeReq" />
+
+        <TextView
+            android:id="@+id/tvRole"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="ADMIN"
+            android:textColor="#00838F"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:layout_constraintStart_toStartOf="@+id/tvAdminName"
+            app:layout_constraintTop_toBottomOf="@+id/tvAdminName" />
+
+        <ImageButton
+            android:id="@+id/notification_btn_req"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:layout_marginEnd="10dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/logout_btn_req"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/notification"
+            app:tint="#006064" />
+
+        <ImageButton
+            android:id="@+id/logout_btn_req"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:layout_marginEnd="20dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/logout"
+            app:tint="#006064" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <TextView
+        android:id="@+id/tvPageTitleReq"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="20dp"
+        android:text="Manage Requests"
+        android:textColor="#006064"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/headerLayoutReq" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btn_filter_all"
+        android:layout_width="100dp"
+        android:layout_height="50dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="20dp"
+        android:background="@drawable/rectangle"
+        android:backgroundTint="#006064"
+        android:elevation="5dp"
+        android:text="All"
+        android:textAllCaps="false"
+        android:textColor="@color/white"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tvPageTitleReq" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btn_filter_annual"
+        android:layout_width="100dp"
+        android:layout_height="50dp"
+        android:layout_marginStart="15dp"
+        android:background="@drawable/rectangle"
+        android:backgroundTint="@color/white"
+        android:elevation="5dp"
+        android:text="Annual"
+        android:textAllCaps="false"
+        android:textColor="@color/black"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toEndOf="@+id/btn_filter_all"
+        app:layout_constraintTop_toTopOf="@+id/btn_filter_all" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btn_filter_emergency"
+        android:layout_width="144dp"
+        android:layout_height="51dp"
+        android:layout_marginStart="15dp"
+        android:background="@drawable/rectangle"
+        android:backgroundTint="@color/white"
+        android:elevation="5dp"
+        android:paddingStart="15dp"
+        android:paddingEnd="15dp"
+        android:text="Emergency"
+        android:textAllCaps="false"
+        android:textColor="@color/black"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toEndOf="@+id/btn_filter_annual"
+        app:layout_constraintTop_toTopOf="@+id/btn_filter_all" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btn_filter_urgent"
+        android:layout_width="100dp"
+        android:layout_height="50dp"
+        android:layout_marginTop="15dp"
+        android:background="@drawable/rectangle"
+        android:backgroundTint="@color/white"
+        android:elevation="5dp"
+        android:text="Urgent"
+        android:textAllCaps="false"
+        android:textColor="@color/black"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="@+id/btn_filter_all"
+        app:layout_constraintTop_toBottomOf="@+id/btn_filter_all" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btn_filter_other"
+        android:layout_width="100dp"
+        android:layout_height="50dp"
+        android:layout_marginStart="15dp"
+        android:background="@drawable/rectangle"
+        android:backgroundTint="@color/white"
+        android:elevation="5dp"
+        android:text="Other"
+        android:textAllCaps="false"
+        android:textColor="@color/black"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toEndOf="@+id/btn_filter_urgent"
+        app:layout_constraintTop_toTopOf="@+id/btn_filter_urgent" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerRequests"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="15dp"
+        android:padding="10dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/btn_filter_urgent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

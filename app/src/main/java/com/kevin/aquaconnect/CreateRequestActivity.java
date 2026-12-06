@@ -3,6 +3,8 @@ package com.kevin.aquaconnect;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.location.Address;
 import android.location.Geocoder;
 import android.net.Uri;
@@ -10,6 +12,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
+import android.util.Base64;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -25,10 +28,14 @@ import androidx.core.app.ActivityCompat;
 
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.CollectionReference;
+import com.google.firebase.firestore.FirebaseFirestore;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
@@ -42,10 +49,15 @@ public class CreateRequestActivity extends AppCompatActivity {
     private Button btnAddPhoto, btnSubmitRequest;
     private ImageView mapsButton;
     private ImageButton ivLogout;
-    private String userName;
 
-    // Firebase & Location Variables
-    private DatabaseReference databaseReference;
+    private String email;
+
+    // Firebase Variables
+    private FirebaseFirestore db;
+    private FirebaseAuth mAuth;
+    private CollectionReference requestsRef;
+
+    // Location Variables
     private FusedLocationProviderClient fusedLocationClient;
 
     // Background Threading Tools
@@ -54,20 +66,32 @@ public class CreateRequestActivity extends AppCompatActivity {
 
     // Image Uploading
     private Uri imageUri;
+    private String photoUrl = ""; // Holds the Base64 image string saved to Firestore
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_create_request);
 
-        userName = getIntent().getStringExtra("USER_NAME");
+        mAuth = FirebaseAuth.getInstance();
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+
+        if (currentUser != null) {
+            email = currentUser.getEmail();
+        } else {
+            email = getIntent().getStringExtra("USER_EMAIL");
+        }
+
+        if (email == null || email.isEmpty()) {
+            email = "Guest";
+            Toast.makeText(this, "Warning: User not logged in", Toast.LENGTH_SHORT).show();
+        }
 
         initViews();
         setupClickListeners();
 
-
-        String dbUrl = "https://aqua-connect-e3324-default-rtdb.firebaseio.com/";
-        databaseReference = FirebaseDatabase.getInstance(dbUrl).getReference("service_requests");
+        db = FirebaseFirestore.getInstance();
+        requestsRef = db.collection("service_requests");
 
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
     }
@@ -107,7 +131,7 @@ public class CreateRequestActivity extends AppCompatActivity {
                 if (location != null) {
                     fetchAddressFromCoords(location.getLatitude(), location.getLongitude());
                 } else {
-                    Toast.makeText(this, "Please ensure GPS is turned on.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Ensure GPS is on and try moving slightly.", Toast.LENGTH_SHORT).show();
                 }
             });
         } catch (SecurityException e) {
@@ -128,10 +152,12 @@ public class CreateRequestActivity extends AppCompatActivity {
                     });
                 }
             } catch (IOException e) {
-                mainThreadHandler.post(() -> Toast.makeText(this, "Network error.", Toast.LENGTH_SHORT).show());
+                mainThreadHandler.post(() -> Toast.makeText(this, "Unable to get address. Check internet.", Toast.LENGTH_SHORT).show());
             }
         });
     }
+
+    // --- SUBMIT TO FIRESTORE ---
 
     private void submitServiceRequest() {
         String description = etDescription.getText().toString().trim();
@@ -162,19 +188,68 @@ public class CreateRequestActivity extends AppCompatActivity {
         RadioButton urgencyRadioButton = findViewById(selectedUrgencyId);
         String urgency = urgencyRadioButton.getText().toString();
 
-        String requestId = databaseReference.push().getKey();
-        if (requestId == null) return;
+        btnSubmitRequest.setEnabled(false);
+        Toast.makeText(this, "Submitting request...", Toast.LENGTH_SHORT).show();
 
-        String status = "Pending";
+        // Encode image on background thread so UI stays smooth
+        executorService.execute(() -> {
+            if (imageUri != null) {
+                String encoded = encodeImageToBase64(imageUri);
+                if (encoded != null) {
+                    photoUrl = encoded;
+                }
+            }
 
-        ServiceRequest request = new ServiceRequest(requestId, userName, serviceType, description, address, urgency, status);
+            mainThreadHandler.post(() -> {
+                String requestId = requestsRef.document().getId();
+                String status = "Pending";
 
-        databaseReference.child(requestId).setValue(request)
-                .addOnSuccessListener(aVoid -> {
-                    Toast.makeText(this, "Submitted successfully!", Toast.LENGTH_LONG).show();
-                    finish();
-                })
-                .addOnFailureListener(e -> Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                ServiceRequest request = new ServiceRequest(
+                        requestId,
+                        email,
+                        serviceType,
+                        description,
+                        address,
+                        urgency,
+                        photoUrl,
+                        status
+                );
+
+                requestsRef.document(requestId).set(request)
+                        .addOnSuccessListener(aVoid -> {
+                            Toast.makeText(this, "Request submitted successfully!", Toast.LENGTH_LONG).show();
+                            finish();
+                        })
+                        .addOnFailureListener(e -> {
+                            btnSubmitRequest.setEnabled(true);
+                            Toast.makeText(this, "Submission Failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                        });
+            });
+        });
+    }
+
+    private String encodeImageToBase64(Uri uri) {
+        try (InputStream inputStream = getContentResolver().openInputStream(uri)) {
+            Bitmap original = BitmapFactory.decodeStream(inputStream);
+            if (original == null) return null;
+
+            // Scale down proportionally to max 600px so it stays well under Firestore's 1MB limit
+            int maxDim = 600;
+            int width = original.getWidth();
+            int height = original.getHeight();
+            float scale = Math.min((float) maxDim / width, (float) maxDim / height);
+
+            Bitmap resized = (scale < 1.0f)
+                    ? Bitmap.createScaledBitmap(original, Math.round(width * scale), Math.round(height * scale), true)
+                    : original;
+
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            resized.compress(Bitmap.CompressFormat.JPEG, 70, baos);
+            return Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
     }
 
     @Override
@@ -188,7 +263,7 @@ public class CreateRequestActivity extends AppCompatActivity {
     private void onAddPhotoClicked(View v) {
         Intent intent = new Intent();
         intent.setType("image/*");
-        intent.setAction(Intent.ACTION_GET_CONTENT);
+        intent.setAction(Intent.ACTION_OPEN_DOCUMENT);
         startActivityForResult(Intent.createChooser(intent, "Select Picture"), 101);
     }
 
@@ -197,7 +272,12 @@ public class CreateRequestActivity extends AppCompatActivity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == 101 && resultCode == RESULT_OK && data != null && data.getData() != null) {
             imageUri = data.getData();
-            Toast.makeText(this, "Photo Selected!", Toast.LENGTH_SHORT).show();
+            try {
+                getContentResolver().takePersistableUriPermission(imageUri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+            btnAddPhoto.setText("Photo Added (1)");
         }
     }
 }

@@ -1,6 +1,7 @@
 {
   "project_info": {
     "project_number": "761326666883",
+    "firebase_url": "https://aqua-connect-e3324-default-rtdb.firebaseio.com",
     "project_id": "aqua-connect-e3324",
     "storage_bucket": "aqua-connect-e3324.firebasestorage.app"
   },
